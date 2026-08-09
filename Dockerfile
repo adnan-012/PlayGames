@@ -42,14 +42,18 @@ ENV HOSTNAME=0.0.0.0
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-COPY --from=builder /app/public ./public
+# Copy public directory if it exists, otherwise skip
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/prisma ./prisma
+
+# Copy public directory if it exists in source
+COPY --chown=nextjs:nodejs public ./public 2>/dev/null || true
 
 USER nextjs
 
 EXPOSE 3000
 
 CMD ["npx", "next", "start", "-p", "3000"]
+
